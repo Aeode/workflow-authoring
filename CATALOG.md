@@ -1,9 +1,9 @@
 # Bundled Skills Catalog
 
-This repository contains **36 skills** in the portable
+This repository contains **35 skills** in the portable
 `skills/<name>/SKILL.md` layout. Every frontmatter was parsed and every
 local `references/`, `templates/`, and `scripts/` link was verified to
-exist at packaging time.
+exist at packaging time. All skills are cross-platform (Linux, macOS, Windows).
 
 | Skill path | Name | Description |
 |---|---|---|
@@ -21,7 +21,6 @@ exist at packaging time.
 | `skills/implement` | `implement` | Implement a piece of work based on a spec or set of tickets. |
 | `skills/implement-spec` | `implement-spec` | Implement the result of /to-spec and /to-tickets in code. |
 | `skills/improve-codebase-architecture` | `improve-codebase-architecture` | Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick. |
-| `skills/linux-wayland-gui` | `linux-wayland-gui` | Build and verify C++ GUI applications that run on Wayland. |
 | `skills/pr` | `pr` | Use when writing a PR body. |
 | `skills/prototype` | `prototype` | Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like. |
 | `skills/requesting-code-review` | `requesting-code-review` | Pre-commit review: security scan, quality gates, auto-fix. |

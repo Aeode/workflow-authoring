@@ -39,12 +39,12 @@ skills/
       rules.md               # strict coordinator MAY/MUST rules
       gates.md               # quality gates and verification checklist
       proactive-skills.md    # support skills subagents should load
-  <35 companion skills>/     # stages, setup, and support skills
+  <34 companion skills>/     # stages, setup, and support skills
 README.md
 CATALOG.md                   # full list of bundled skills
 ```
 
-All 36 skills sit at `skills/<name>/SKILL.md`, the neutral layout that generic
+All 35 skills sit at `skills/<name>/SKILL.md`, the neutral layout that generic
 installers discover. `CATALOG.md` lists each one.
 
 ## Requirements

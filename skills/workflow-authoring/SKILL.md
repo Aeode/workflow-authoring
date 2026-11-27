@@ -3,7 +3,7 @@ name: workflow-authoring
 description: Coordinate mattpocock pipelines; all work delegated to subagents.
 version: 0.5.2
 author: Aeode, Hermes Agent
-platforms: [linux, macos]
+platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [workflow, pipeline, subagents, mattpocock, worktrees, coordinator]
@@ -37,7 +37,7 @@ The coordinator is a dispatcher and aggregator, not a worker. Subagents run in t
 - Write specs, tickets, code, commits, review reports, or PR bodies. Delegate to a subagent.
 - Poll subagent transcripts, artifact files, or CI. Results arrive as messages.
 - Ask the user questions to unblock a stage, including via `clarify`. Record assumptions and proceed; report blockers only in the final summary. A grill subagent returning questions is not a request for user input — see `references/gates.md`.
-- **Launch GUI binaries against the host display.** Running the compiled binary directly on the host is permitted per AGENTS.md — do not treat host GUI execution as banned. Never install tooling on the host; keep all build/CI steps inside podman compose. Use `SDL_VIDEO_DRIVER=offscreen` only for logic/state checks that need no visible window; for visual acceptance of rendering (rails, ball position, bounce contact) run against the real display and capture with the compositor-native screenshot tool — X11 root grabs on Wayland return black frames even when the window is mapped (see `linux-wayland-gui/references/wayland-capture.md`). Any host GUI process must be stopped gracefully (SIGTERM), its exit confirmed, and no orphaned process left behind.
+- **GUI verification when visual acceptance matters.** If the project builds a graphical artifact, run it against the host display for visual checks; headless/offscreen modes are for logic/state checks only. Capture with the platform-native screenshot tool and confirm the target window is actually visible before trusting the image. Stop any GUI process gracefully (SIGTERM), confirm its exit, and leave no orphaned process. Build and CI steps belong in the project's declared build environment; do not install tooling on the host without explicit authorization.
 
 **Hard gate: never do stage work yourself.** If you find yourself preparing a terminal command, opening a live subagent transcript, reading or searching a project file, inspecting git state, or verifying an artifact — STOP. That work belongs in a subagent. Results arrive as messages; end your turn and wait rather than polling progress. The coordinator dispatches, reads returned summaries, decides the next dispatch, and reports status. It never verifies, probes, or does stage work directly.
 

@@ -3,7 +3,6 @@ name: grill-me
 description: "Adversarial plan interview before implementation."
 version: 2.0.0
 author: "Rafael Zendron (rafaumeu) + Matt Pocock (mattpocock/skills, grilling) + Hermes Agent"
-license: MIT
 platforms: [linux, macos, windows]
 metadata:
   hermes:

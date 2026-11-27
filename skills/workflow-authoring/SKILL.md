@@ -3,7 +3,6 @@ name: workflow-authoring
 description: Coordinate mattpocock pipelines; all work delegated to subagents.
 version: 0.5.2
 author: Aeode, Hermes Agent
-license: MIT
 platforms: [linux, macos]
 metadata:
   hermes:

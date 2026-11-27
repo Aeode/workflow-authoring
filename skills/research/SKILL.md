@@ -3,7 +3,6 @@ name: research
 description: Use when a topic needs researching or existing research notes need correcting; delegates primary-source reading to a background agent and writes a cited Markdown note.
 version: 1.2.0
 author: Hermes Agent
-license: MIT
 metadata:
   hermes:
     tags: [Research, Sources, Reports, Delegation]

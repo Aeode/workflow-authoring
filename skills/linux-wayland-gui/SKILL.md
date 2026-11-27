@@ -3,7 +3,6 @@ name: linux-wayland-gui
 description: Build and verify C++ GUI applications that run on Wayland.
 version: 0.1.0
 author: Stickboy (azreenlex), Hermes Agent
-license: MIT
 platforms: [linux]
 metadata:
   hermes:

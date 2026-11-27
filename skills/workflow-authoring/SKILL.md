@@ -7,12 +7,12 @@ platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [workflow, pipeline, subagents, mattpocock, worktrees, coordinator]
-    related_skills: [grill-with-docs, to-spec, to-tickets, implement, code-review, retro, pr, github, triage]
+    related_skills: [grill-with-docs, to-spec, to-tickets, implement, verify, code-review, retro, pr, github, triage]
 ---
 
 # Workflow Authoring Skill
 
-Coordinate a seven-stage mattpocock pipeline — grill-with-docs, to-spec, to-tickets, implement, code-review, retro, closeout — as a pure coordinator. The main agent never performs stage work; every action is delegated to a subagent with its own context window, using your platform's task/delegation tool.
+Coordinate an eight-stage mattpocock pipeline — grill-with-docs, to-spec, to-tickets, implement, verify, code-review, retro, closeout — as a pure coordinator. The main agent never performs stage work; every action is delegated to a subagent with its own context window, using your platform's task/delegation tool.
 
 Multiple pipelines may run in parallel, each isolated in its own git worktree under `.worktree/` (see `references/pipelines.md`).
 
@@ -49,12 +49,12 @@ The coordinator is a dispatcher and aggregator, not a worker. Subagents run in t
 - The user names this skill or says "workflow-authoring".
 - The user wants multi-subagent orchestration with isolated contexts per stage.
 - Multiple independent pipelines running in parallel.
-- Don't use for: one-off commands, reads, or single-file edits the agent can do directly. Don't use for a single-stage request that names one stage skill and one ticket — load that named skill and follow its own orchestration rules directly instead of treating the request as a seven-stage pipeline.
+- Don't use for: one-off commands, reads, or single-file edits the agent can do directly. Don't use for a single-stage request that names one stage skill and one ticket — load that named skill and follow its own orchestration rules directly instead of treating the request as an eight-stage pipeline.
 - For a user-reported visual defect, reproduce it with a display-native capture and confirm it is real before dispatching any stage; if it does not reproduce, report that and do not open a fix pipeline. This pre-pipeline check is triage, not stage work.
 
 ## Prerequisites
 
-- All seven stage skills installed: `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `code-review`, `retro`, plus `pr` (Stage 7 template) and `github` / `triage` for tracker and remote operations.
+- All eight stage skills installed: `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `verify`, `code-review`, `retro`, plus `pr` (Stage 8 template) and `github` / `triage` for tracker and remote operations.
 - `/setup-matt-pocock-skills` run to configure issue tracker and triage label vocabulary. If not, dispatch a setup subagent before any stage; do not ask the user.
 - An issue tracker (GitHub, Linear, etc.) or a local file fallback in a scratch directory (your OS temp dir).
 - A configured git remote with push access; `gh auth status` must succeed for GitHub-hosted trackers. If `gh` is unavailable, report the blocker instead of claiming issues were closed or a PR was created.
@@ -71,7 +71,7 @@ Full list and when to use them: `references/proactive-skills.md`.
 
 Before dispatching Stage 1, confirm:
 
-- All seven stage skills are installed (check your skill catalog). If any are missing, dispatch `setup-matt-pocock-skills` as a subagent first — do not ask the user.
+- All eight stage skills are installed (check your skill catalog). If any are missing, dispatch `setup-matt-pocock-skills` as a subagent first — do not ask the user.
 - The target worktree exists and is on the expected branch. Delegate this check to a subagent via `git worktree list --porcelain` — the coordinator must not inspect worktree state directly. If no matching worktree exists, create one via `git worktree add` before dispatching Stage 1.
 - `gh auth status` succeeds for GitHub-hosted trackers; if unavailable, report the blocker instead of claiming issues were closed or a PR was created.
 
@@ -85,7 +85,7 @@ Before dispatching Stage 1, confirm:
 
 ## Reference Files
 
-- `references/stages.md` — stage-by-stage briefs, completion criteria, bug loop, Stage 7 closeout.
+- `references/stages.md` — stage-by-stage briefs, completion criteria, verify and review bug loops, Stage 8 closeout.
 - `references/pipelines.md` — worktree lifecycle, execution rules, parallelism, tracker fallback.
 - `references/rules.md` — strict coordinator MAY/MUST summary.
 - `references/gates.md` — quality gates, pitfalls, verification checklist.

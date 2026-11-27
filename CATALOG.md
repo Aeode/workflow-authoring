@@ -1,6 +1,6 @@
 # Bundled Skills Catalog
 
-This repository contains **47 skills** in the portable
+This repository contains **48 skills** in the portable
 `skills/<name>/SKILL.md` layout. Every frontmatter was parsed and every
 local `references/`, `templates/`, `scripts/`, and `agents/` link was
 verified to exist at packaging time. All skills are cross-platform,
@@ -47,6 +47,7 @@ and their prose names capabilities rather than vendor-specific tools.
 | `skills/to-spec` | `to-spec` | Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed. |
 | `skills/to-tickets` | `to-tickets` | Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker (edges as text in one file per ticket locally, or native blocking links on a real tracker). |
 | `skills/triage` | `triage` | Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs. |
+| `skills/verify` | `verify` | Verify that implemented code works as intended. |
 | `skills/wait-what` | `wait-what` | Stop. That last message did not land: re-pitch it. |
 | `skills/wayfinder` | `wayfinder` | Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on your issue tracker, and resolve them one at a time until the way to the destination is clear. |
 | `skills/wizard` | `wizard` | Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. Don't invoke this for steps the agent can perform itself. |
@@ -64,7 +65,8 @@ and their prose names capabilities rather than vendor-specific tools.
 | 2 — spec | `to-spec` |
 | 3 — tickets | `to-tickets` |
 | 4 — implement | `implement` (+ `tdd`) |
-| 5 — review | `code-review` |
-| 6 — retro | `retro` (+ `writing-for-agents`) |
-| 7 — closeout | `github`, `pr`, `triage` |
+| 5 — verify | `verify` |
+| 6 — review | `code-review` |
+| 7 — retro | `retro` (+ `writing-for-agents`) |
+| 8 — closeout | `github`, `pr`, `triage` |
 | setup | `setup-matt-pocock-skills` |

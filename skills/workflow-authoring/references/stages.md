@@ -1,6 +1,6 @@
 # Pipeline Stages
 
-Run stages in this exact order. Each stage is a separate subagent delegation — never chain stages inside a single subagent. Stage 7 starts only after Stage 6 returns and any bug loop is clean.
+Run stages in this exact order. Each stage is a separate subagent delegation — never chain stages inside a single subagent. Stage 8 starts only after Stage 7 returns and all verification and review bug loops are clean.
 
 The coordinator dispatches, waits for results, evaluates the returned summary against the completion criterion, and dispatches the next stage. The coordinator does not perform stage work or verification commands itself.
 
@@ -80,12 +80,33 @@ The coordinator dispatches, waits for results, evaluates the returned summary ag
 
 ---
 
-## Stage 5: code-review
+## Stage 5: verify
+
+**Goal:** Prove the implemented change actually works: it builds, runs, and satisfies every acceptance criterion in the real environment. Use any tools the verifying agent has — shell, file tools, browser/HTTP clients, GUI interaction, logs, databases. This stage observes behaviour; static conformance is Stage 6.
+
+**Subagent brief must include:**
+- Instruction to load and follow `verify`.
+- Branch name, commit SHAs from Stage 4, and worktree absolute path; all shell commands run from that path.
+- Spec from Stage 2 (verified URL/path) and acceptance criteria from Stage 3 tickets, including explicitly forbidden behaviour.
+- The repo's canonical build, typecheck, lint, and test commands (from AGENTS.md, README, or CI config).
+- Instruction to exercise each acceptance criterion against the running software, not just the test suite: CLI, HTTP endpoint, UI, or file output as appropriate; use logs/captures when visual or state evidence matters.
+- Instruction to report, per criterion: PASS / FAIL / BLOCKED with the exact command or action, exit code or observed output, and artifact path where relevant. A bare "tests passed" is not evidence.
+- Instruction NOT to edit code in this stage; failures route back through earlier stages.
+- The loop-back routing table and the two-iteration limit from the `verify` skill.
+
+**Completion criterion (from subagent summary):** Every acceptance criterion has PASS with concrete evidence, no blocking FAIL remains, and the branch/commit under test is named. BLOCKED items are reported with the environment limitation, not claimed as PASS.
+
+**Failure routing:** FAIL routes back to the earliest wrong earlier skill — `grill-with-docs` (design assumption), `to-spec` (criteria wrong/stale), `to-tickets` (behaviour unimplemented and unticketed), or `implement` (code defect against a correct spec). After the rework, re-run Stage 5 before Stage 6.
+
+---
+
+## Stage 6: code-review
 
 **Goal:** Two-axis review (Standards + Spec) of the diff between the feature branch and main.
 
 **Subagent brief must include:**
 - Instruction to load and follow `code-review`.
+- Verify PASS report from Stage 5 (criteria evidence and commit under test).
 - Feature branch name and fixed point (`main` or merge-base).
 - Spec from Stage 2 (verified URL/path).
 - Instruction to spawn two parallel sub-agents (Standards and Spec), validate each report, aggregate without merging. If your agent cannot spawn nested subagents, use two isolated one-shot agent processes seeded with the review prompt and run from the worktree; check each exit code and validate each report before aggregating. Never silently downgrade to an inline self-review.
@@ -96,25 +117,28 @@ The coordinator dispatches, waits for results, evaluates the returned summary ag
 
 ---
 
-## Bug loop: code-review findings → spec/tickets
+## Bug loop: verify and code-review findings → earlier skills
 
-**Goal:** When code-review identifies blocking bugs, route back through to-spec or to-tickets, re-implement, and re-review before retro.
+**Goal:** When verification or review finds a blocking defect, route back to the earliest earlier skill whose output is wrong, rework, then re-run verification and review before retro.
 
-**When to loop:** After Stage 5 returns. A finding is a blocking bug if: (Spec axis) spec-required behavior is missing/partial/wrong, spec-forbidden behavior shipped, or acceptance criterion unimplemented; (Standards axis) a documented-standard breach that blocks merge (not a baseline smell).
+**When to loop:** After Stage 5 or Stage 6 returns. A blocking bug is: (verify) an acceptance criterion FAILS, spec-forbidden behaviour is observed, or the artifact does not build or run; (Spec axis) spec-required behaviour missing/partial/wrong or acceptance criterion unimplemented; (Standards axis) a documented-standard breach that blocks merge (not a baseline smell).
 
-If no blocking bugs, proceed to Stage 6.
+If no blocking bugs, proceed to Stage 7.
 
-**Routing:**
-- **To `to-spec`** when Spec axis found a bug (spec wrong/stale). Re-run to-spec to amend spec, then Stage 3 for new tickets, then Stage 4, then Stage 5.
-- **To `to-tickets`** when Standards axis found a blocking hard violation (spec correct, implementation deviated) or Spec axis clean but standards hard violation exists. Re-run to-tickets against existing spec, then Stage 4, then Stage 5.
+**Routing (earliest wrong skill wins):**
+- **To `grill-with-docs`** when a design/ADR assumption contradicts observed behaviour and no spec change resolves it. Re-run Stages 1 → 2 → 3 → 4 → 5.
+- **To `to-spec`** when acceptance criteria or the spec are wrong, stale, or missing. Re-run Stages 2 → 3 → 4 → 5.
+- **To `to-tickets`** when valid behaviour has no covering ticket, or a standards hard violation needs a new work slice. Re-run Stages 3 → 4 → 5.
+- **To `implement`** when the spec is correct and the code is defective. Re-run Stages 4 → 5.
+- After a clean Stage 5, re-run Stage 6 if the rework changed the diff under review.
 
-**Loop limit:** Each full cycle (to-spec/to-tickets → implement → code-review) counts as one iteration. After two full iterations without a clean code-review, stop and report in the final summary; do not wait for user input.
+**Loop limit:** Each full cycle (earlier skill → implement → verify → code-review) counts as one iteration. After two full iterations without clean verification and review, stop and report in the final summary; do not wait for user input.
 
 **CHANGELOG:** Bug fixes discovered through this loop require a CHANGELOG.md `[Unreleased]` entry when the final implementation is committed.
 
 ---
 
-## Stage 6: retro
+## Stage 7: retro
 
 **Goal:** Conduct a retrospective on the session. Suggest improvements to the agent's environment.
 
@@ -128,11 +152,11 @@ If no blocking bugs, proceed to Stage 6.
 
 ---
 
-## Stage 7: closeout (post-retro)
+## Stage 8: closeout (post-retro)
 
 **Goal:** After retro and all implementation/review work is complete, close pipeline issues, land changes on the remote, and open a well-formed PR. Retro is not the end of the pipeline.
 
-Dispatch as its own subagent after Stage 6 returns. The coordinator does not load `pr`, `github`, or `triage` itself; the subagent does.
+Dispatch as its own subagent after Stage 7 returns. The coordinator does not load `pr`, `github`, or `triage` itself; the subagent does.
 
 **Subagent brief must include:**
 - Instruction to load `github`, `pr`, and `triage` (for issue-resolution comment wording).

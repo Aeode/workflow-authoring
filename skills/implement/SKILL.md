@@ -12,7 +12,7 @@ Call the skill loader with "tdd" where possible, at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Once done, call the skill loader with "code-review" to review the work.
+Once done, call the skill loader with "verify" to prove the change works, then "code-review" to review the diff.
 
 Commit on the feature branch prepared for the task, never directly on `main`. If no branch exists, create it (and its worktree, where worktrees are the repo convention) before dispatching the implementer; the orchestrator prepares the branch and the implementer commits to it.
 

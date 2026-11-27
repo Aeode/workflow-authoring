@@ -12,7 +12,8 @@ This list is not exhaustive. Subagents should load any mattpocock skill whose tr
 - **`handoff`**: when compacting context between stages or sessions.
 - **`improve-codebase-architecture`**: when review or retro reveals structural deepening opportunities.
 - **`prototype`**: when a design question is best answered by a throwaway prototype before Stage 4.
-- **`pr`**: Stage 7 closeout — PR body from its Summary / Evidence / Merge Danger template.
+- **`verify`**: Stage 5 functional proof; on FAIL it loops back to the earliest wrong earlier skill.
+- **`pr`**: Stage 8 closeout — PR body from its Summary / Evidence / Merge Danger template.
 - **`research`**: when a stage needs primary-source investigation.
 - **`setup-matt-pocock-skills`**: when tracker/triage vocabulary is not configured.
 - **`simplify-code`**: when post-implementation cleanup is warranted before review.

@@ -5,8 +5,9 @@
 The coordinator enforces quality gates by dispatching and evaluating summaries, not by running checks itself.
 
 - After each stage, confirm the subagent summary includes the stage's completion criterion evidence (artifact paths/URLs, SHAs, test results, verification output). If evidence is missing or ambiguous, dispatch a lightweight verification subagent.
+- For Stage 5, require per-criterion PASS / FAIL / BLOCKED evidence with commands and exit codes; a bare "tests passed" summary is ambiguous and triggers a verification subagent. Any FAIL must state the earliest wrong skill it routes back to.
 - If a stage fails or returns incomplete output, re-dispatch once with the same brief plus the failure detail. If it fails again, stop and report in the final summary; do not wait for user input.
-- For Stage 7, require verified issue states, clean worktree, remote branch tracking, and PR URL in the subagent summary. A subagent's claim is not accepted without verification evidence.
+- For Stage 8, require verified issue states, clean worktree, remote branch tracking, and PR URL in the subagent summary. A subagent's claim is not accepted without verification evidence.
 
 ## Pitfalls
 
@@ -24,7 +25,7 @@ The coordinator enforces quality gates by dispatching and evaluating summaries, 
 - **Treating Stage 1 incomplete flag as failure**: artifact existence is the criterion; adopt recommended defaults and advance.
 - **Verify edited literals before compiling**: after a non-exact file edit, re-read the edited region and diff escaped literals against the pre-edit text. For backslash-heavy string literals (JSON contexts with escaped quotes), avoid fuzzy matching — rewrite the whole file with an exact string replacement; fuzzy block matching shifts boundaries and corrupts escaped characters before the build.
 - **Write guards after a rebase/checkout**: some file-write tools refuse to overwrite a file modified since the last read; a `git rebase`/`checkout`/`merge` that rewrote the file trips this even when content is current. Re-read the file first, then write — do not retry blindly.
-- **Ending at retro**: Stage 7 is mandatory; retro is not pipeline end.
+- **Ending at retro**: Stage 8 is mandatory; retro is not pipeline end.
 - **Claiming issues closed without checking**: `Closes #N` closes on merge. Until then report pending auto-close, not `CLOSED`.
 - **Closing issues on label/self-report alone**: verify delivery against source files, ADRs, and git log.
 - **Skipping `pr` template**: PR body must use Summary / Evidence / Merge Danger.
@@ -49,15 +50,16 @@ The coordinator enforces quality gates by dispatching and evaluating summaries, 
 ## Verification Checklist
 
 - [ ] Coordinator performed no direct filesystem, shell, git, gh, or skill-body-loading work; all actions dispatched as subagents.
-- [ ] All seven stages dispatched as separate subagents.
+- [ ] All eight stages dispatched as separate subagents.
 - [ ] Each stage's completion criterion verified from subagent summary evidence before next dispatch; ambiguous evidence triggered a verification subagent.
 - [ ] Spec published (tracker or scratch) and verified URL/path reported.
 - [ ] Tickets published with blocking edges resolved; verified IDs/paths reported.
 - [ ] Each reported artifact ID/path verified before next stage.
 - [ ] Implementation committed on feature branch (not main).
+- [ ] Verify reported PASS for every acceptance criterion with command/exit-code evidence; FAIL routed back to the earliest wrong skill.
 - [ ] Two-axis review report delivered.
 - [ ] Retrospective presented with candidates ordered by severity.
 - [ ] CHANGELOG.md updated for user-facing changes.
 - [ ] Bug loop executed when blocking bugs found; re-review clean before retro.
-- [ ] Stage 7 dispatched after retro; issues closed/pending-auto-close with evidence; branch pushed; PR verified with `pr` template body (or direct-merge variant verified).
+- [ ] Stage 8 dispatched after retro; issues closed/pending-auto-close with evidence; branch pushed; PR verified with `pr` template body (or direct-merge variant verified).
 - [ ] Each pipeline in its own worktree under `.worktree/`; `.worktree/` ignored; worktrees removed/pruned after merge; `git worktree list` clean.

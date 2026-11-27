@@ -24,12 +24,6 @@ agent skill directories the CLI detects (`.claude/skills/`, `.cursor/skills/`,
 npx skills add https://github.com/Aeode/workflow-authoring --all
 ```
 
-Hermes Agent users can also install the skill directly from its raw URL:
-
-```bash
-hermes skills install https://raw.githubusercontent.com/Aeode/workflow-authoring/main/skills/workflow-authoring/SKILL.md
-```
-
 Or just copy the directory into your agent's skills folder. Restart the agent
 after installing so its skill loader picks up the new skill.
 

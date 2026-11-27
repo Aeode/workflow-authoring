@@ -123,18 +123,17 @@ Quick scan before dispatching the reviewer:
 
 ## Step 5 — Independent reviewer subagent
 
-**Interactive sessions only.** In a one-shot run (`hermes chat -q`, `--oneshot`, a
-benchmark harness) there is no one to hand the verdict to and a fresh subagent re-pays
+**Interactive sessions only.** In a one-shot or non-interactive run (a benchmark harness, an automated pipeline) there is no one to hand the verdict to and a fresh subagent re-pays
 the whole system prompt plus a repo re-read: skip Steps 5 and 7, apply the Step 4
 checklist to the diff yourself, run the tests, and go to Step 8.
 
-Call `delegate_task` directly — it is NOT available inside execute_code or scripts.
+Use your platform's subagent tool directly; if subagents are unavailable in the current context, run the review inline and say so.
 
 The reviewer gets ONLY the diff and static scan results. No shared context with
 the implementer. Fail-closed: unparseable response = fail.
 
 ```python
-delegate_task(
+spawn_subagent(
     goal="""You are an independent code reviewer. You have no context about how
 these changes were made. Review the git diff and return ONLY valid JSON.
 
@@ -173,7 +172,7 @@ Return ONLY this JSON:
   "summary": "one sentence verdict"
 }""",
     context="Independent code review. Return only JSON verdict.",
-    toolsets=["terminal"]
+    toolsets=["shell"]
 )
 ```
 
@@ -203,7 +202,7 @@ Spawn a THIRD agent context — not you (the implementer), not the reviewer.
 It fixes ONLY the reported issues:
 
 ```python
-delegate_task(
+spawn_subagent(
     goal="""You are a code fix agent. Fix ONLY the specific issues listed below.
 Do NOT refactor, rename, or change anything else. Do NOT add features.
 
@@ -219,7 +218,7 @@ Current diff for context:
 
 Fix each issue precisely. Describe what you changed and why.""",
     context="Fix only the reported issues. Do not change anything else.",
-    toolsets=["terminal", "file"]
+    toolsets=["shell", "file"]
 )
 ```
 
@@ -277,7 +276,7 @@ tests exist, tests pass, no regressions.
 - **Empty diff** — check `git status`, tell user nothing to verify
 - **Not a git repo** — skip and tell user
 - **Large diff (>15k chars)** — split by file, review each separately
-- **delegate_task returns non-JSON** — retry once with stricter prompt, then treat as FAIL
+- **Subagent returns non-JSON** — retry once with stricter prompt, then treat as FAIL
 - **False positives** — if reviewer flags something intentional, note it in fix prompt
 - **No test framework found** — skip regression check, reviewer verdict still runs
 - **Lint tools not installed** — skip that check silently, don't fail

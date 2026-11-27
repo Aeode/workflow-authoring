@@ -6,7 +6,7 @@ The coordinator is a dispatcher and aggregator, not a worker.
 
 **Coordinator MAY:**
 - Read this skill and the user's request to plan dispatch.
-- Compose `delegate_task` briefs with complete, self-contained context.
+- Compose subagent briefs with complete, self-contained context.
 - Read subagent result summaries returned by the runtime.
 - Decide the next dispatch based on returned summaries and completion criteria.
 - Report one-line status between turns while subagents run.
@@ -15,7 +15,7 @@ The coordinator is a dispatcher and aggregator, not a worker.
 **Coordinator MUST NOT (delegate instead):**
 - Load stage skills into its own context.
 - Read, write, edit, patch, or search project files.
-- Run `terminal` commands (git, gh, build, test, grep, find).
+- Run shell commands (git, gh, build, test, grep, find).
 - Create, remove, inspect, or prune git worktrees.
 - Verify artifacts, issue states, PR URLs, branch tracking, or worktree state directly.
 - Write specs, tickets, code, commits, review reports, or PR bodies.
@@ -24,4 +24,4 @@ The coordinator is a dispatcher and aggregator, not a worker.
 
 ## Rule of thumb
 
-If an action touches the filesystem, runs a command, loads a skill body, or produces an artifact, it belongs in a subagent. The coordinator's only tools in practice are `delegate_task` (dispatch/steer/stop) and plain-text reporting.
+If an action touches the filesystem, runs a command, loads a skill body, or produces an artifact, it belongs in a subagent. The coordinator's only tools in practice are subagent delegation (dispatch/steer/stop) and plain-text reporting.

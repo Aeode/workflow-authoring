@@ -4,4 +4,4 @@ description: A relentless interview to sharpen a plan or design, which also crea
 disable-model-invocation: true
 ---
 
-Load both component skills before starting: `grilling` and `domain-modeling` (in Hermes use `skill_view(name=...)`; there is no Skill tool). Run the interview with `grilling`'s round-based design tree. Write `GLOSSARY.md` and ADRs as terms and decisions settle during the interview, per `domain-modeling`. Hold implementation code until the user confirms shared understanding.
+Load both component skills before starting: `grilling` and `domain-modeling` (using your skill loader). Run the interview with `grilling`'s round-based design tree. Write `GLOSSARY.md` and ADRs as terms and decisions settle during the interview, per `domain-modeling`. Hold implementation code until the user confirms shared understanding.

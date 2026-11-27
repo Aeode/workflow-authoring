@@ -10,6 +10,21 @@ bodies, or verifies artifacts itself.
 The skill is a portable `SKILL.md` package: install it with any Agent
 Skills-compatible installer, no custom install script required.
 
+## Agent-neutral by design
+
+The coordinator never names a vendor-specific tool. It asks for capabilities:
+
+- **Subagents** — use your platform's task/delegation tool (Claude Code Task,
+  Codex spawn, Hermes `delegate_task`, or equivalent).
+- **Skills** — load sibling skills with your own skill loader.
+- **Shell and files** — use your agent's shell and file tools.
+- **Scratch space** — use a local scratch directory (your OS temp dir), not a
+  vendor-specific cache path.
+
+Tool names in example snippets are illustrative pseudocode, not requirements.
+Frontmatter fields such as `metadata.hermes` are inert metadata that other
+agents ignore; keep or strip them as you like.
+
 ## Install
 
 ```bash
@@ -39,17 +54,20 @@ skills/
       rules.md               # strict coordinator MAY/MUST rules
       gates.md               # quality gates and verification checklist
       proactive-skills.md    # support skills subagents should load
-  <34 companion skills>/     # stages, setup, and support skills
+  <46 companion skills>/     # stages, setup, and support skills
 README.md
 CATALOG.md                   # full list of bundled skills
 ```
 
-All 35 skills sit at `skills/<name>/SKILL.md`, the neutral layout that generic
-installers discover. `CATALOG.md` lists each one.
+All 47 skills sit at `skills/<name>/SKILL.md`, the neutral layout that generic
+installers discover. `CATALOG.md` lists each one. The set includes the complete
+`mattpocock/skills` catalog plus the supporting skills the autonomous pipeline
+needs.
 
 ## Requirements
 
-- An agent with subagent delegation (`delegate_task` in Hermes Agent).
+- An agent that can spawn subagents with isolated contexts, and a way to load
+  sibling skills.
 - The stage skills, `github`/`pr`/`triage`, and `setup-matt-pocock-skills` —
   all bundled in this repository.
 - `git` ≥ 2.5 for worktrees and a configured remote with push access.

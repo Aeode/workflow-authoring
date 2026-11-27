@@ -8,11 +8,11 @@ Implement the work described by the user in the spec or tickets.
 
 If the user passes a ticket reference, fetch it from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 
-Call the Skill tool with "tdd" where possible, at pre-agreed seams.
+Call the skill loader with "tdd" where possible, at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Once done, call the Skill tool with "code-review" to review the work.
+Once done, call the skill loader with "code-review" to review the work.
 
 Commit on the feature branch prepared for the task, never directly on `main`. If no branch exists, create it (and its worktree, where worktrees are the repo convention) before dispatching the implementer; the orchestrator prepares the branch and the implementer commits to it.
 

@@ -80,12 +80,12 @@ before proceeding.
 
 ### Phase 2 — Launch four reviewers in parallel
 
-Use `delegate_task` **batch mode** — pass all four tasks in one `tasks`
+Use your subagent tool **batch mode** — pass all four tasks in one `tasks`
 array so they run concurrently. Four is the right fan-out for this pattern;
 it's within the `delegation.max_concurrent_children` budget on any default
 install.
 
-**No delegation available?** If you can't call `delegate_task` in this
+**No delegation available?** If you can't call subagent delegation in this
 context (you're a leaf subagent, delegation is disabled, or the budget is
 exhausted), do NOT skip the review or drop angles. Work through all four
 reviewer angles yourself, sequentially, in this context — same search
@@ -95,8 +95,8 @@ knows what actually ran.
 
 Give **every** reviewer the **complete diff** (not fragments — cross-file
 issues hide in the gaps) plus the absolute repo path so they can search the
-wider codebase. Each reviewer gets `terminal`, `file`, and `search`
-toolsets (so they can `git`, `read_file`, and `search_files`/grep).
+wider codebase. Each reviewer gets shell, `file`, and `search`
+toolsets (so they can `git`, file read, and file search/grep).
 
 Tell each reviewer to:
 - Search the existing codebase for evidence (don't reason from the diff alone).
@@ -125,7 +125,7 @@ Pass these four goals (drop any the user's focus excludes):
 **Reviewer 1 — Code Reuse**
 > Review this diff for code that duplicates functionality already in the
 > codebase. Search utility modules, shared helpers, and adjacent files
-> (use search_files / grep) for existing functions, constants, or patterns
+> (use file search / grep) for existing functions, constants, or patterns
 > the new code could call instead of reimplementing. Flag: new functions
 > that duplicate existing ones; hand-rolled logic that an existing utility
 > already does (manual string/path manipulation, custom env checks, ad-hoc
@@ -242,8 +242,7 @@ Wait for all four to return (batch mode returns them together).
   correctness bug, report it prominently — but as a separate "found a bug"
   note, not folded into cleanup fixes. Correctness review is a different
   pass with different verification standards.
-- **Respect project conventions.** If the repo has AGENTS.md / CLAUDE.md /
-  HERMES.md or a linter config, fold those rules into the reviewer prompts so
+- **Respect project conventions.** If the repo has AGENTS.md / CLAUDE.md or a linter config, fold those rules into the reviewer prompts so
   suggestions match house style instead of fighting it.
 - **Large diffs blow context.** If the diff is huge, scope it down before
   delegating — four subagents each carrying a 5000-line diff is expensive and

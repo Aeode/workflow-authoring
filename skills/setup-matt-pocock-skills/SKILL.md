@@ -35,7 +35,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 
 Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
 
-The section answers are independent (tracker choice, label vocabulary, instruction-file choice do not depend on each other), so collect them in a single batched clarify form when the form tool supports multiple questions — keep the question order A/B/C. Only fall back to sequential one-at-a-time asks if a section's question genuinely depends on a prior answer.
+The section answers are independent (tracker choice, label vocabulary, instruction-file choice do not depend on each other), so collect them in a single batched user-question form when the form tool supports multiple questions — keep the question order A/B/C. Only fall back to sequential one-at-a-time asks if a section's question genuinely depends on a prior answer.
 
 Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's no monorepo).
 

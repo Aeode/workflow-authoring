@@ -1,6 +1,6 @@
 # Proactive Use of Other Mattpocock Skills
 
-Subagents should proactively load and apply other skills from the `mattpocock` category whenever the situation calls for them. The coordinator does not load skill bodies; it includes "load X if relevant" instructions in briefs and ensures subagents know to scan `skills_list(category="mattpocock")` when uncertain.
+Subagents should proactively load and apply other skills from the `mattpocock` category whenever the situation calls for them. The coordinator does not load skill bodies; it includes "load X if relevant" instructions in briefs and ensures subagents know to scan the available skill catalog when uncertain.
 
 This list is not exhaustive. Subagents should load any mattpocock skill whose trigger matches.
 

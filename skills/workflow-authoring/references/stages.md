@@ -1,6 +1,6 @@
 # Pipeline Stages
 
-Run stages in this exact order. Each stage is a separate `delegate_task` call — never chain stages inside a single subagent. Stage 7 starts only after Stage 6 returns and any bug loop is clean.
+Run stages in this exact order. Each stage is a separate subagent delegation — never chain stages inside a single subagent. Stage 7 starts only after Stage 6 returns and any bug loop is clean.
 
 The coordinator dispatches, waits for results, evaluates the returned summary against the completion criterion, and dispatches the next stage. The coordinator does not perform stage work or verification commands itself.
 
@@ -15,7 +15,7 @@ The coordinator dispatches, waits for results, evaluates the returned summary ag
 - The user's feature request, bug description, or plan.
 - Relevant codebase context (recent changes, affected modules).
 - Instruction to create ADRs and glossary entries in the project docs structure.
-- The worktree absolute path (if assigned) and `workdir` instruction for all terminal calls.
+- The worktree absolute path (if assigned) and the instruction to run all shell commands from that directory.
 - Instruction to report: artifact paths created, assumptions/defaults adopted, unresolved questions, and completion status.
 
 **Completion criterion (from subagent summary):** ADRs and glossary entries exist on disk; plan/design interrogated and clarified. Two cases when the subagent reports unresolved questions:
@@ -35,7 +35,7 @@ The coordinator dispatches, waits for results, evaluates the returned summary ag
 - Issue tracker name and `ready-for-agent` label.
 - The `to-spec` template sections: Problem Statement, Solution, User Stories, Implementation Decisions, Testing Decisions, Out of Scope, Further Notes.
 - **No user interviews** — synthesize only.
-- Instruction to publish the spec and report its URL/path. If no tracker tool is available, write to Hermes scratch dir and report exact path.
+- Instruction to publish the spec and report its URL/path. If no tracker tool is available, write to a local scratch directory and report the exact path.
 - Instruction to self-verify the published artifact resolves (`gh issue view <id>` or file exists) before reporting.
 
 **Completion criterion (from subagent summary):** Spec published (tracker or scratch) and verified URL/path reported.
@@ -67,10 +67,10 @@ The coordinator dispatches, waits for results, evaluates the returned summary ag
 - Instruction to load and follow `implement` (and `tdd` at pre-agreed seams as applicable).
 - Ticket list from Stage 3 (IDs, descriptions, dependency order).
 - Feature branch name (derived from ticket slug or feature name).
-- Worktree absolute path; every `terminal` call uses `workdir=<worktree path>`.
+- Worktree absolute path; every shell command runs from that path.
 - Branch discipline: never commit directly to main; use `<type>/<slug>` naming.
 - Conditional CHANGELOG.md requirement: add an `[Unreleased]` entry only if the repo already has a CHANGELOG.md; never create one just to satisfy the pipeline.
-- Explicit ban on review and global skill mutation: implementers must not load review skills, perform an inline self-review, or call `skill_manage` during implementation; report improvement candidates for the retro stage instead.
+- Explicit ban on review and global skill mutation: implementers must not load review skills, perform an inline self-review, or invoke skill-management tools during implementation; report improvement candidates for the retro stage instead.
 - Instruction to run typechecking and tests regularly; commit at completion of each ticket.
 - Instruction to report: branch name, commit SHAs per ticket, test results, files changed, any blockers.
 
@@ -88,7 +88,7 @@ The coordinator dispatches, waits for results, evaluates the returned summary ag
 - Instruction to load and follow `code-review`.
 - Feature branch name and fixed point (`main` or merge-base).
 - Spec from Stage 2 (verified URL/path).
-- Instruction to spawn two parallel sub-agents (Standards and Spec), validate each report, aggregate without merging. If `delegate_task` is unavailable in the review subagent's toolset, use isolated one-shot `hermes chat --query-file <prompt> --oneshot --yolo --in <worktree>` processes as the two reviewers, check each exit code and validate each report before aggregating; never silently downgrade to an inline self-review.
+- Instruction to spawn two parallel sub-agents (Standards and Spec), validate each report, aggregate without merging. If your agent cannot spawn nested subagents, use two isolated one-shot agent processes seeded with the review prompt and run from the worktree; check each exit code and validate each report before aggregating. Never silently downgrade to an inline self-review.
 - List of standards-source files (CODING_STANDARDS.md, CONTRIBUTING.md, AGENTS.md, etc.) and the smell baseline.
 - Worktree absolute path and `workdir` instruction.
 
@@ -132,7 +132,7 @@ If no blocking bugs, proceed to Stage 6.
 
 **Goal:** After retro and all implementation/review work is complete, close pipeline issues, land changes on the remote, and open a well-formed PR. Retro is not the end of the pipeline.
 
-Dispatch as its own `delegate_task` subagent after Stage 6 returns. The coordinator does not load `pr`, `github`, or `triage` itself; the subagent does.
+Dispatch as its own subagent after Stage 6 returns. The coordinator does not load `pr`, `github`, or `triage` itself; the subagent does.
 
 **Subagent brief must include:**
 - Instruction to load `github`, `pr`, and `triage` (for issue-resolution comment wording).

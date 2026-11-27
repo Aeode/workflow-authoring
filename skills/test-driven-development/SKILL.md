@@ -96,7 +96,7 @@ Vague name, tests mock not real code.
 **MANDATORY. Never skip.**
 
 ```bash
-# Use terminal tool to run the specific test
+# Use a shell to run the specific test
 pytest tests/test_feature.py::test_specific_behavior -v
 ```
 
@@ -298,29 +298,29 @@ Can't check all boxes? You skipped TDD. Start over.
 | Must mock everything | Code too coupled. Use dependency injection. |
 | Test setup huge | Extract helpers. Still complex? Simplify the design. |
 
-## Hermes Agent Integration
+## Agent Integration
 
 ### Running Tests
 
-Use the `terminal` tool to run tests at each step:
+Use the shell tool to run tests at each step:
 
 ```python
 # RED — verify failure
-terminal("pytest tests/test_feature.py::test_name -v")
+run_shell("pytest tests/test_feature.py::test_name -v")
 
 # GREEN — verify pass
-terminal("pytest tests/test_feature.py::test_name -v")
+run_shell("pytest tests/test_feature.py::test_name -v")
 
 # Full suite — verify no regressions
-terminal("pytest tests/ -q")
+run_shell("pytest tests/ -q")
 ```
 
-### With delegate_task
+### With subagents
 
 When dispatching subagents for implementation, enforce TDD in the goal:
 
 ```python
-delegate_task(
+spawn_subagent(
     goal="Implement [feature] using strict TDD",
     context="""
     Follow test-driven-development skill:
@@ -334,7 +334,7 @@ delegate_task(
     Project test command: pytest tests/ -q
     Project structure: [describe relevant files]
     """,
-    toolsets=['terminal', 'file']
+    toolsets=['shell', 'file']
 )
 ```
 

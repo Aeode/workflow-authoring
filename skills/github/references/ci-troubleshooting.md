@@ -11,7 +11,7 @@ gh run view <RUN_ID> --log-failed
 # With curl — download and extract
 curl -sL -H "Authorization: token $GITHUB_TOKEN" \
   https://api.github.com/repos/$GH_OWNER/$GH_REPO/actions/runs/<RUN_ID>/logs \
-  -o ~/.hermes/cache/scratch/ci-logs.zip && unzip -o ~/.hermes/cache/scratch/ci-logs.zip -d ~/.hermes/cache/scratch/ci-logs
+  -o ${TMPDIR:-/tmp}/agent-scratch/ci-logs.zip && unzip -o ${TMPDIR:-/tmp}/agent-scratch/ci-logs.zip -d ${TMPDIR:-/tmp}/agent-scratch/ci-logs
 ```
 
 ## Common Failure Patterns
@@ -27,7 +27,7 @@ ERROR tests/test_foo.py - ModuleNotFoundError
 
 **Diagnosis:**
 1. Find the test file and line number from the traceback
-2. Use `read_file` to read the failing test
+2. Use file read to read the failing test
 3. Check if it's a logic error in the code or a stale test assertion
 4. Look for `ModuleNotFoundError` — usually a missing dependency in CI
 

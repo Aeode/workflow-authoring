@@ -2,7 +2,7 @@
 name: workflow-authoring
 description: Coordinate mattpocock pipelines; all work delegated to subagents.
 version: 0.5.2
-author: Aeode, Hermes Agent
+author: Aeode
 platforms: [linux, macos, windows]
 metadata:
   hermes:
@@ -12,7 +12,7 @@ metadata:
 
 # Workflow Authoring Skill
 
-Coordinate a seven-stage mattpocock pipeline — grill-with-docs, to-spec, to-tickets, implement, code-review, retro, closeout — as a pure coordinator. The main agent never performs stage work; every action is delegated to a `delegate_task` subagent with its own context window.
+Coordinate a seven-stage mattpocock pipeline — grill-with-docs, to-spec, to-tickets, implement, code-review, retro, closeout — as a pure coordinator. The main agent never performs stage work; every action is delegated to a subagent with its own context window, using your platform's task/delegation tool.
 
 Multiple pipelines may run in parallel, each isolated in its own git worktree under `.worktree/` (see `references/pipelines.md`).
 
@@ -22,7 +22,7 @@ The coordinator is a dispatcher and aggregator, not a worker. Subagents run in t
 
 **Coordinator MAY:**
 - Read this skill and the user's request to plan dispatch.
-- Compose `delegate_task` briefs with complete, self-contained context.
+- Compose subagent briefs with complete, self-contained context.
 - Read subagent result summaries returned by the runtime.
 - Decide the next dispatch based on returned summaries and completion criteria.
 - Report one-line status between turns while subagents run.
@@ -31,17 +31,17 @@ The coordinator is a dispatcher and aggregator, not a worker. Subagents run in t
 **Coordinator MUST NOT (delegate instead):**
 - Load stage skills into its own context. Instruct subagents to load the skills they need. Exception: a single-stage request that explicitly names a stage skill — load that named skill only, and still delegate the stage work.
 - Read, write, edit, patch, or search project files. Delegate to a subagent.
-- Run `terminal` commands (git, gh, build, test, grep, find). Delegate to a subagent.
+- Run shell commands (git, gh, build, test, grep, find). Delegate to a subagent.
 - Create, remove, inspect, or prune git worktrees. Delegate to a subagent.
 - Verify artifacts, issue states, PR URLs, branch tracking, or worktree state directly. Delegate to a subagent.
 - Write specs, tickets, code, commits, review reports, or PR bodies. Delegate to a subagent.
 - Poll subagent transcripts, artifact files, or CI. Results arrive as messages.
-- Ask the user questions to unblock a stage, including via `clarify`. Record assumptions and proceed; report blockers only in the final summary. A grill subagent returning questions is not a request for user input — see `references/gates.md`.
+- Ask the user questions to unblock a stage through your user-question tool, if one exists. Record assumptions and proceed; report blockers only in the final summary. A grill subagent returning questions is not a request for user input — see `references/gates.md`.
 - **GUI verification when visual acceptance matters.** If the project builds a graphical artifact, run it against the host display for visual checks; headless/offscreen modes are for logic/state checks only. Capture with the platform-native screenshot tool and confirm the target window is actually visible before trusting the image. Stop any GUI process gracefully (SIGTERM), confirm its exit, and leave no orphaned process. Build and CI steps belong in the project's declared build environment; do not install tooling on the host without explicit authorization.
 
-**Hard gate: never do stage work yourself.** If you find yourself preparing a terminal command, opening a live subagent transcript, reading or searching a project file, inspecting git state, or verifying an artifact — STOP. That work belongs in a subagent. Results arrive as messages; end your turn and wait rather than polling progress. The coordinator dispatches, reads returned summaries, decides the next dispatch, and reports status. It never verifies, probes, or does stage work directly.
+**Hard gate: never do stage work yourself.** If you find yourself preparing a shell command, opening a live subagent transcript, reading or searching a project file, inspecting git state, or verifying an artifact — STOP. That work belongs in a subagent. Results arrive as messages; end your turn and wait rather than polling progress. The coordinator dispatches, reads returned summaries, decides the next dispatch, and reports status. It never verifies, probes, or does stage work directly.
 
-**Rule of thumb:** if an action touches the filesystem, runs a command, loads a skill body, or produces an artifact, it belongs in a subagent. The coordinator's only tools in practice are `delegate_task` (dispatch/steer/stop) and plain-text reporting.
+**Rule of thumb:** if an action touches the filesystem, runs a command, loads a skill body, or produces an artifact, it belongs in a subagent. The coordinator's only tools in practice are subagent delegation (dispatch/steer/stop) and plain-text reporting.
 
 ## When to Use
 
@@ -56,14 +56,14 @@ The coordinator is a dispatcher and aggregator, not a worker. Subagents run in t
 
 - All seven stage skills installed: `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `code-review`, `retro`, plus `pr` (Stage 7 template) and `github` / `triage` for tracker and remote operations.
 - `/setup-matt-pocock-skills` run to configure issue tracker and triage label vocabulary. If not, dispatch a setup subagent before any stage; do not ask the user.
-- An issue tracker (GitHub, Linear, etc.) or local file fallback under the Hermes scratch directory.
+- An issue tracker (GitHub, Linear, etc.) or a local file fallback in a scratch directory (your OS temp dir).
 - A configured git remote with push access; `gh auth status` must succeed for GitHub-hosted trackers. If `gh` is unavailable, report the blocker instead of claiming issues were closed or a PR was created.
 - `.worktree/` listed in `.gitignore` (trailing slash, directories only). Verify with a subagent before worktree creation: `git check-ignore -q -- .worktree/`.
 - `git worktree` support (git ≥ 2.5); each pipeline assigned its own worktree branch off `main`.
 
 ## Proactive Use of Other Mattpocock Skills
 
-Subagents should proactively load and apply other skills from the `mattpocock` category whenever the situation calls for them. The coordinator does not load skill bodies; it includes "load X if relevant" instructions in briefs and ensures subagents know to scan `skills_list(category="mattpocock")` when uncertain.
+Subagents should proactively load and apply other skills from the `mattpocock` category whenever the situation calls for them. The coordinator does not load skill bodies; it includes "load X if relevant" instructions in briefs and ensures subagents know to scan the available skill catalog when uncertain.
 
 Full list and when to use them: `references/proactive-skills.md`.
 
@@ -71,7 +71,7 @@ Full list and when to use them: `references/proactive-skills.md`.
 
 Before dispatching Stage 1, confirm:
 
-- All seven stage skills are installed (`skills_list(category="mattpocock")`). If any are missing, dispatch `setup-matt-pocock-skills` as a subagent first — do not ask the user.
+- All seven stage skills are installed (check your skill catalog). If any are missing, dispatch `setup-matt-pocock-skills` as a subagent first — do not ask the user.
 - The target worktree exists and is on the expected branch. Delegate this check to a subagent via `git worktree list --porcelain` — the coordinator must not inspect worktree state directly. If no matching worktree exists, create one via `git worktree add` before dispatching Stage 1.
 - `gh auth status` succeeds for GitHub-hosted trackers; if unavailable, report the blocker instead of claiming issues were closed or a PR was created.
 

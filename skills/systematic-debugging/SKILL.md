@@ -73,7 +73,7 @@ You MUST complete each phase before proceeding to the next.
 - Read stack traces completely
 - Note line numbers, file paths, error codes
 
-**Action:** Use `read_file` on the relevant source files. Use `search_files` to find the error string in the codebase.
+**Action:** Use file read on the relevant source files. Use file search to find the error string in the codebase.
 
 ### 2. Build a Tight Feedback Loop
 
@@ -104,7 +104,7 @@ You MUST complete each phase before proceeding to the next.
 
 For non-deterministic bugs, the immediate goal is a higher reproduction rate, not perfection. Run the trigger 100x, parallelize, add stress, narrow timing windows, or inject sleeps. A 50% flake is debuggable; a 1% flake usually is not.
 
-**Action:** Use the `terminal` tool to run the tight loop:
+**Action:** Use the shell tool to run the tight loop:
 
 ```bash
 # Run a specific failing test
@@ -161,7 +161,7 @@ THEN investigate that specific component.
 - Keep tracing upstream until you find the source
 - Fix at the source, not at the symptom
 
-**Action:** Use `search_files` to trace references:
+**Action:** Use file search to trace references:
 
 ```python
 # Find where the function is called
@@ -201,7 +201,7 @@ Done when removing any remaining element makes the loop go green. A minimal repr
 - Locate similar working code in the same codebase
 - What works that's similar to what's broken?
 
-**Action:** Use `search_files` to find comparable patterns:
+**Action:** Use file search to find comparable patterns:
 
 ```python
 search_files("similar_pattern", path="src/", file_glob="*.py")
@@ -359,23 +359,23 @@ If you catch yourself thinking:
 | **3. Hypothesis** | Form theory, test minimally, one variable at a time | Confirmed or new hypothesis |
 | **4. Implementation** | Create regression test, fix root cause, verify | Bug resolved, all tests pass |
 
-## Hermes Agent Integration
+## Agent Integration
 
 ### Investigation Tools
 
-Use these Hermes tools during Phase 1:
+Use these your tools during Phase 1:
 
-- **`search_files`** — Find error strings, trace function calls, locate patterns
-- **`read_file`** — Read source code with line numbers for precise analysis
-- **`terminal`** — Run tests, check git history, reproduce bugs
-- **`web_search`/`web_extract`** — Research error messages, library docs
+- **file search** — Find error strings, trace function calls, locate patterns
+- **file read** — Read source code with line numbers for precise analysis
+- **shell** — Run tests, check git history, reproduce bugs
+- **web search/web fetch** — Research error messages, library docs
 
-### With delegate_task
+### With subagents
 
 For complex multi-component debugging, dispatch investigation subagents:
 
 ```python
-delegate_task(
+spawn_subagent(
     goal="Investigate why [specific test/behavior] fails",
     context="""
     Follow systematic-debugging skill:
@@ -388,11 +388,11 @@ delegate_task(
     File: [path to failing code]
     Test command: [exact command]
     """,
-    toolsets=['terminal', 'file']
+    toolsets=['shell', 'file']
 )
 ```
 
-**When the user says to work only through subagents ("do not do any of these tasks yourself"), the orchestrator loads skills, writes context, and dispatches — nothing else.** Do not pre-read source, run git, or reproduce the bug yourself first: that is the subagents' job, and doing it defeats the instruction. Split the work by independent investigation axis and send it in ONE parallel batch (one `delegate_task` call with several `tasks`), not a chain of single dispatches.
+**When the user says to work only through subagents ("do not do any of these tasks yourself"), the orchestrator loads skills, writes context, and dispatches — nothing else.** Do not pre-read source, run git, or reproduce the bug yourself first: that is the subagents' job, and doing it defeats the instruction. Split the work by independent investigation axis and send it in ONE parallel batch (one subagent delegation call with several `tasks`), not a chain of single dispatches.
 
 Each investigation task's context must be self-contained: repo path, the project's agent-instruction file to obey, the skill names to load, the concrete facts already known (with file:line) that the agent must verify rather than assume, the exact reproduction command shape, the required output contract (evidence + ranked hypotheses + root cause + recommended fix direction), and an explicit "do NOT edit files, do NOT commit" for investigation-only agents. When the user requires stage separation, never let one agent span investigation and implementation — dispatch investigation-only agents first, then implementation agents once findings land.
 

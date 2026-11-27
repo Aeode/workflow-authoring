@@ -17,10 +17,10 @@ else
   AUTH="git"
   # Ensure we have a token for API calls
   if [ -z "$GITHUB_TOKEN" ]; then
-    if _hermes_env="${HERMES_HOME:-$HOME/.hermes}/.env"; [ -f "$_hermes_env" ] && grep -q "^GITHUB_TOKEN=" "$_hermes_env"; then
-      GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" "$_hermes_env" | head -1 | cut -d= -f2 | tr -d '\n\r')
+    if _env_file="${AGENT_HOME:-$HOME/.config/agent}/.env"; [ -f "$_env_file" ] && grep -q "^GITHUB_TOKEN=" "$_env_file"; then
+      GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" "$_env_file" | head -1 | cut -d= -f2 | tr -d '\n\r')
     elif grep -q "github.com" ~/.git-credentials 2>/dev/null; then
-      GITHUB_TOKEN=$(uv run python "${HERMES_HOME:-$HOME/.hermes}/skills/github/github-auth/scripts/git-credential-token.py")
+      GITHUB_TOKEN=$(uv run python "skills/github/scripts/git-credential-token.py")
     fi
   fi
 fi
@@ -64,7 +64,7 @@ Branch naming conventions:
 
 ## 2. Making Commits
 
-Use the agent's file tools (`write_file`, `patch`) to make changes, then commit:
+Use the agent's file tools (file write, `patch`) to make changes, then commit:
 
 ```bash
 # Stage specific files
@@ -232,13 +232,13 @@ RUN_ID=<run_id>
 curl -s -L \
   -H "Authorization: token $GITHUB_TOKEN" \
   https://api.github.com/repos/$OWNER/$REPO/actions/runs/$RUN_ID/logs \
-  -o ~/.hermes/cache/scratch/ci-logs.zip
-cd ~/.hermes/cache/scratch && unzip -o ci-logs.zip -d ci-logs && cat ci-logs/*.txt
+  -o ${TMPDIR:-/tmp}/agent-scratch/ci-logs.zip
+cd ${TMPDIR:-/tmp}/agent-scratch && unzip -o ci-logs.zip -d ci-logs && cat ci-logs/*.txt
 ```
 
 ### Step 2: Fix and Push
 
-After identifying the issue, use file tools (`patch`, `write_file`) to fix it:
+After identifying the issue, use file tools (`patch`, file write) to fix it:
 
 ```bash
 git add <fixed_files>
@@ -256,7 +256,7 @@ When asked to auto-fix CI, follow this loop:
 
 1. Check CI status → identify failures
 2. Read failure logs → understand the error
-3. Use `read_file` + `patch`/`write_file` → fix the code
+3. Use file read + `patch`/file write → fix the code
 4. `git add . && git commit -m "fix: ..." && git push`
 5. Wait for CI → re-check status
 6. Repeat if still failing (up to 3 attempts, then ask the user)
